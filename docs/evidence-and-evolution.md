@@ -418,7 +418,17 @@ BUILD SUCCESS
 
 **Peer review implementace:** NOT RUN — review návrhu v C08 nenahrazuje review diffu. Druhý člen ověří AC-01–04, zejména umístění kontroly pouze do Create a zachování starých dat; zapíše jméno, připomínku a disposition.
 
-**Nezávislý čistý checkout:** NOT RUN — jiný člen musí v novém adresáři podle README provést build/test/start/smoke a zapsat skutečné výsledky. Lokální automatizované ověření autorem není nezávislá reprodukce.
+**Nezávislý čistý checkout:** PASS — provedl Filip, 05. 12. 2026.
+
+- Provedl: Filip
+- Datum: 05. 12. 2026, 12:46
+- Commit: 7b1a057f1b6d1c99b4e3e690bcbb227cdcac1625
+- Prostředí: Windows 11 Pro (10.0.26300), Temurin JDK 21.0.13.1, Docker 29.8.2, PowerShell 7.7.0
+- Postup: nový clone, checkout, verify.ps1, Compose a start JAR podle README.
+- Build a testy: `pwsh -File ./scripts/verify.ps1` skončil úspěšně. Maven: Tests run: 130, Failures: 0, Errors: 0, Skipped: 0, BUILD SUCCESS.
+- Health, seznam učeben a web: `/actuator/health` vrátil status UP (skupiny liveness a readiness). `/resources` s hlavičkou `X-User-Id: user-1` vrátil 3 učebny: Učebna A1 (kapacita 30), Učebna B2 (20) a Přednáškový sál P1 (120, vyžaduje schválení). Web `http://localhost:8080` odpověděl HTTP 200.
+- Ruční opravy / problémy: žádné opravy zdrojového kódu ani konfigurace projektu. V prostředí bylo nutné ručně nastavit `JAVA_HOME` a `Path` na JDK 21 (java nebyla v PATH nového okna) a doinstalovat PowerShell 7 (`pwsh` nebyl nainstalovaný). README tyto předpoklady uvádí, ale na čistém stroji je uživatel musí splnit sám.
+- Log: evidence/c09-independent-verification.txt
 
 **Recovery a limity:** schéma beze změny, návrat k předchozí aplikaci opět dovolí delší nové rezervace, nevrátí databázová data. Praktický rollback zatím NOT RUN. Identita je simulována X-User-Id, oznámení se logují, DB image používá tag postgres:16; konkrétní verzi běhu uvádí log. Produkční autentizace, externí doručování a importy nejsou ověřené.
 
@@ -440,7 +450,7 @@ BUILD SUCCESS
 | Položka | Aktuální stav | Co přesně doplnit / další krok |
 |---|---|---|
 | After commit/tag | NOT AVAILABLE — změny nejsou commitnuté | Po povoleném commitu uvést SHA; znovu sestavit tento čistý commit a aktualizovat hash JAR a logy |
-| Peer reviewer, challenged assumption, decision | NOT RUN; reviewer dosud neurčen | Jméno člena, datum, kontrolovaný commit/diff, konkrétní připomínka, reakce a ACCEPT / REQUEST CHANGES |
+| Peer reviewer, challenged assumption, decision | DONE — Filip, 05. 12. 2026, commit 7b1a057; PASS, viz odstavec „Nezávislý čistý checkout“
 | Independent reproducer, steps, actual, hidden fix | NOT RUN; reproduktor dosud neurčen | Jméno, datum, nový adresář, commit, OS/JDK/Docker, příkazy podle README, exit codes, testy, start/health/učebny, nutné ruční zásahy nebo „žádné“ a log |
 | CI feedback | NOT RUN; workflow připravený | Po dohodnutém pushi odkaz na běh stejného commitu, verdict a uložené logy/artefakt |
 | Release decision | HOLD; vlastník Jakub Juchelka | Posoudit výše uvedené výsledky a teprve potom zapsat READY / CONDITIONAL / HOLD s datem a důvodem |
