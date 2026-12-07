@@ -416,13 +416,23 @@ BUILD SUCCESS
 
 **Automatizace:** [verify.ps1](../scripts/verify.ps1), [CI workflow](../.github/workflows/verify.yml), [příkazy a prostředí](../README.md#c09--build-test-a-spuštění-z-čistého-checkoutu). **CI PASS:** [GitHub Actions běh 45052990118](https://github.com/brambor666/swi_ai/actions/runs/45052990118), commit `ec02a9554b5e0c58cad98937901a9d5659778372`, 22. 11. 2026, 19:04–19:05 CET, runner ubuntu-latest / Java 21. Kroky build + integrační testy + identita artefaktu i Preserve evidence skončily success. Reporty, logy a JAR jsou v artefaktu tohoto běhu; lokální hash uvedený níže se nevydává za hash samostatně sestaveného CI artefaktu.
 
-**Peer review implementace:** NOT RUN — review návrhu v C08 nenahrazuje review diffu. Druhý člen ověří AC-01–04, zejména umístění kontroly pouze do Create a zachování starých dat; zapíše jméno, připomínku a disposition.
+**Peer review implementace: APPROVED.** Kryštof Lalošák (`chrisl0601`), 23. 11. 2026, [PR #19, review 6023258272](https://github.com/brambor666/swi_ai/pull/19#pullrequestreview-6023258272), commit `59a9bd5f850b6adcec474cc5e776d9113700ee92`. Review nemá slovní ani řádkové připomínky; konkrétní námitka není doložena. Aplikační zdroje a testy odpovídají ověřené C09 baseline `7b1a057`. Filipova reprodukce níže je samostatný důkaz spuštění, nikoli toto review.
 
-**Nezávislý čistý checkout:** NOT RUN — jiný člen musí v novém adresáři podle README provést build/test/start/smoke a zapsat skutečné výsledky. Lokální automatizované ověření autorem není nezávislá reprodukce.
+**Nezávislý čistý checkout:** PASS — provedl Filip, 05. 12. 2026.
+
+- Provedl: Filip
+- Datum: 05. 12. 2026, 12:46
+- Commit: 7b1a057f1b6d1c99b4e3e690bcbb227cdcac1625
+- Prostředí: Windows 11 Pro (10.0.26300), Temurin JDK 21.0.13.1, Docker 29.8.2, PowerShell 7.7.0
+- Postup: nový clone, checkout, verify.ps1, Compose a start JAR podle README.
+- Build a testy: `pwsh -File ./scripts/verify.ps1` skončil úspěšně. Maven: Tests run: 130, Failures: 0, Errors: 0, Skipped: 0, BUILD SUCCESS.
+- Health, seznam učeben a web: `/actuator/health` vrátil status UP (skupiny liveness a readiness). `/resources` s hlavičkou `X-User-Id: user-1` vrátil 3 učebny: Učebna A1 (kapacita 30), Učebna B2 (20) a Přednáškový sál P1 (120, vyžaduje schválení). Web `http://localhost:8080` odpověděl HTTP 200.
+- Ruční opravy / problémy: žádné opravy zdrojového kódu ani konfigurace projektu. V prostředí bylo nutné ručně nastavit `JAVA_HOME` a `Path` na JDK 21 (java nebyla v PATH nového okna) a doinstalovat PowerShell 7 (`pwsh` nebyl nainstalovaný). README tyto předpoklady uvádí, ale na čistém stroji je uživatel musí splnit sám.
+- Log: [c09-independent-verification.txt](../evidence/c09-independent-verification.txt). Souhrn obsahuje 130 testů bez chyb a BUILD SUCCESS, konec 5. 12. 2026 ve 12:37:12 CET. Výsledky smoke výše jsou záznamem reproduktora, nikoli obsahem Maven logu.
 
 **Recovery a limity:** schéma beze změny, návrat k předchozí aplikaci opět dovolí delší nové rezervace, nevrátí databázová data. Praktický rollback zatím NOT RUN. Identita je simulována X-User-Id, oznámení se logují, DB image používá tag postgres:16; konkrétní verzi běhu uvádí log. Produkční autentizace, externí doručování a importy nejsou ověřené.
 
-**Release decision: HOLD.** Vlastník změny: Jakub Juchelka. K READY chybí peer review implementace a nezávislá reprodukce druhým členem; CI již prošlo. Technické výsledky jsou uvedeny níže; HOLD není FAIL funkčních testů.
+**Release decision: READY pro prototypový rozsah C09 (posouzeno 7. 12. 2026).** Review PR #19, nezávislá reprodukce Filipa a úspěšné CI dokládají podmínky vydání C09. Produkční omezení a neprovedený praktický rollback uvedené výše zůstávají. Historické HOLD v záznamu 22. 11. zachycuje tehdejší stav.
 
 ### Skutečné výsledky — 22. 11. 2026
 
@@ -433,19 +443,19 @@ BUILD SUCCESS
 - Ověřený JAR: `reservation-system-0.0.1-SNAPSHOT.jar`, SHA-256 `F1E68508E17E09CE06710F528978D048737A3961891305B5BD8CB7A99C5F913E`. Build i smoke se vztahují k tomuto artefaktu; manifest uvádí `dirty=False`. Release rozhodnutí zůstává HOLD do review a nezávislé reprodukce.
 - Kontrola odkazů: 52 lokálních cílů existuje; `git diff --check` bez chyb. Statická kontrola autora ověřila guard pouze při Create, zachování konstruktoru a stávající předání serverové chyby frontendem. Nenahrazuje peer review.
 
-**Zbývá:** peer review jiným členem a jeho čistý checkout/start. Teprve podle těchto důkazů lze změnit HOLD na READY. Implementační commit, čistý lokální build, push větve `c08-c10` i CI jsou hotové. Následná aktualizace evidence nemění ověřený aplikační kód.
+**Aktualizace 7. 12. 2026:** review PR #19 a Filipův čistý checkout z 5. 12. jsou doložené; původní podmínky HOLD pro C09 jsou splněny. Nejde o nové spuštění testů 7. 12. ani o potvrzení dokončení C12.
 
 ### Otevřené položky šablony — doplnit skutečné výsledky
 
 | Položka | Aktuální stav | Co přesně doplnit / další krok |
 |---|---|---|
 | After commit/tag | DONE — `7b1a057f1b6d1c99b4e3e690bcbb227cdcac1625` | Čistý build, 130 testů a smoke PASS; hash JAR a výstupy jsou výše |
-| Peer reviewer, challenged assumption, decision | NOT RUN; reviewer dosud neurčen | Jméno člena, datum, kontrolovaný commit/diff, konkrétní připomínka, reakce a ACCEPT / REQUEST CHANGES |
-| Independent reproducer, steps, actual, hidden fix | NOT RUN; reproduktor dosud neurčen | Jméno, datum, nový adresář, commit, OS/JDK/Docker, příkazy podle README, exit codes, testy, start/health/učebny, nutné ruční zásahy nebo „žádné“ a log |
+| Peer reviewer, challenged assumption, decision | APPROVED — Kryštof Lalošák, 23. 11. 2026 | PR #19, review 6023258272, commit `59a9bd5`; bez konkrétní slovní námitky |
+| Independent reproducer, steps, actual, hidden fix | PASS — Filip, 5. 12. 2026, `7b1a057` | Nový clone, 130 PASS, smoke a prostředí viz záznam výše; nastavení JDK/PowerShell, bez oprav projektu |
 | CI feedback | PASS — commit `ec02a95` | [Běh 45052990118 a artefakt s důkazy](https://github.com/brambor666/swi_ai/actions/runs/45052990118); build/test i archivace success |
-| Release decision | HOLD; vlastník Jakub Juchelka | Posoudit výše uvedené výsledky a teprve potom zapsat READY / CONDITIONAL / HOLD s datem a důvodem |
+| Release decision | READY pro prototypový rozsah C09, 7. 12. 2026 | Review #19 + nezávislá reprodukce + CI; známá omezení zachována |
 
-Neprovedené review a reprodukce nejsou vydávané za BLOCKED: žádný neúspěšný pokus druhého člena zatím nebyl doložen. HOLD je dovolený výstup zadání, ale sám nenahrazuje chybějící kontroly ani důkaz konkrétní překážky reprodukce.
+Review a nezávislá reprodukce jsou doložené samostatně. Historické výsledky a omezení nejsou přepisovány na nové provedení.
 
 ## C10 — Provozní situace a logy
 
