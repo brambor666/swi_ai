@@ -471,3 +471,185 @@ python scripts/c10_operations.py --jar src/target/reservation-system-0.0.1-SNAPS
 ```
 
 Skript vytváří vlastní DB, žádnou existující nezastavuje. Pro rychlý deterministický pokus používá Hikari connection timeout 2000 ms a validation timeout 1000 ms, timer expirace zůstává zapnutý. Tím se mění pouze testovací konfigurace; 2s latence není tvrzením o výchozí produkční konfiguraci. Test restartuje proces až po dokončených požadavcích. Nevytváří důkaz nezávislého checkoutu C09 ani jeho peer review.
+
+## C11 — Plán validace
+
+**Verze plánu:** C11-v1, 29. 11. 2026. Připraveny jsou všechny metody A–D. Metodu nebo kombinaci pro skutečné provedení v C12 určí cvičící. Veškeré výsledky studií jsou zatím **NOT RUN**.
+
+### Společné informace
+
+| Položka | Váš údaj |
+|---|---|
+| Tým / repozitář | Kryštof Lalošák, Filip Vodák, Jakub Juchelka; https://github.com/brambor666/swi_ai |
+| Verze / commit | Výchozí zdrojový commit `59a9bd5f850b6adcec474cc5e776d9113700ee92`, specifikace v0.3. Před C12 zaznamenáme skutečný spuštěný build; při změně aplikace znovu zkontrolujeme platnost plánu. |
+| Cílová role a účel | Student nebo vyučující potřebuje skutečně zajistit učebnu pro skupinovou práci a při zrušení setkání ji uvolnit ostatním. |
+| Rozhraní a dokumentace | Existující web na http://localhost:8080/, běžná nápověda ve formuláři a README. Běžné učebny A1 a B2 nevyžadují schválení správcem. |
+| Prostředí a přístup | Lokální testovací instance, JDK 21, PostgreSQL 16 v Dockeru. Identita `c11-user` zadaná ve webu; jde o simulaci identity pomocí `X-User-Id`, nikoli produkční přihlášení. |
+| Testovací data | 10 účastníků, A1 10:00–11:00 a B2 12:00–13:00. Den T je kalendářní den sedm dní po konání studie; před předáním karet jej nahradíme konkrétním datem. Prohlížeč používá Europe/Prague, API UTC. ID učeben zjistíme z `GET /resources`, neodhadujeme je. |
+| Příprava a reset | Před každou metodou ověříme volnost obou intervalů. Pro A2 a C2 tým pod identitou `c11-user` vytvoří a potvrdí samostatnou rezervaci B2 a zaznamená její ID. Pro A1, B, C1 a D musí být A1 volná. Mezi metodami zrušíme pouze vlastní testovací rezervace a znovu ověříme dostupnost; historii nemažeme. Během úlohy reset neprovádíme. Při cizí kolizi zvolíme jiný volný budoucí den a upravíme všechny karty. |
+| Nezávislé ověření | Po oznámení dokončení tým samostatně načte `GET /reservations` s `X-User-Id: c11-user`, vybere zaznamenané ID a porovná učebnu, vlastníka, interval, počet účastníků a stav. Zvlášť načte dostupnost příslušné učebny a intervalu. Hláška webu ani odpověď na zápis sama nejsou důkazem. |
+| Účastník a limity | Jeden student z jiného týmu jako proxy cílového uživatele. Jeho zkušenost nereprezentuje všechny studenty a vyučující. Při opakovaném použití stejného člověka zaznamenáme pořadí metod a předchozí zkušenost; pozdější pokusy nepovažujeme za první použití. |
+
+**Kontrola připravenosti:** při přípravě byl spuštěn web i databáze a ověřena HTTP odpověď 200 a načtení učeben. Uživatel v této konverzaci potvrdil, že vlastní kontrola potvrzení a zrušení funguje. Toto je kontrola připravenosti podle sdělení uživatele, nikoli pozorování účastníka C12. Konkrétní ID, čas ani stavové výpisy tohoto ručního pokusu nebyly dodány; nevydáváme jej za provedení metod A–D ani za ověření jejich budoucích seed dat.
+
+**Běžné spuštění z kořene repozitáře** (existující sestavený JAR; sestavení viz README):
+
+```powershell
+docker compose -f ./src/src/docker-compose.yml up -d
+java -jar ./src/target/reservation-system-0.0.1-SNAPSHOT.jar
+```
+
+**Interní kontrola skutečného stavu:** `GET /resources/{resourceId}/availability?start={zacatekUTC}&end={konecUTC}`, také s hlavičkou `X-User-Id`. API přijímá UTC v ISO formátu bez zónového suffixu, např. `2026-12-07T09:00:00`. Pro každý pokus uložíme skutečné použité UTC hodnoty, odpověď dostupnosti a odpovídající řádek ze seznamu rezervací. Samostatné čtení ověřuje uložený stav nezávisle na hlášce při zápisu; stále používá stejný backend a neprokazuje absenci všech jeho chyb.
+
+**Připravený běh:** studie dne **30. 11. 2026**, datum T = **7. 12. 2026**. Časy na kartách jsou Europe/Prague (UTC+1). Přesný čas studie dosud není určen.
+
+| Údaj pro běh | Stav přípravy |
+|---|---|
+| Účastník z jiného týmu | Dosud neurčen; před studií domluvíme studenta z jiného týmu a zapíšeme jeho identifikátor a tým. |
+| Moderátor | Jakub Juchelka — předává zadání, vede rozhovor a řídí průběh studie. |
+| Pozorovatelé | Filip Vodák — zaznamenává kroky, čas, chyby, pomoc a výroky; Kryštof Lalošák — provádí interní readback a zaznamenává skutečný stav. Účastníka nenavádějí. |
+| Skutečně spuštěný build | Proces Java 11804 spouští `src/target/reservation-system-0.0.1-SNAPSHOT.jar`; SHA-256 `F1E68508E17E09CE06710F528978D048737A3961891305B5BD8CB7A99C5F913E`. Hash souhlasí s evidovaným C09 artefaktem z commitu `7b1a057f1b6d1c99b4e3e690bcbb227cdcac1625`. Jde o identitu běžícího artefaktu, nikoli tvrzení, že byl sestaven z aktuálního HEAD. |
+| A1 | ID učebny 1, 7. 12. 10:00–11:00 místního času = 09:00–10:00 UTC; samostatné API čtení dostupnosti vrátilo `available: true`. |
+| Připravená B2 pro A2 | ID učebny 2, **ID rezervace 2**, vlastník `c11-user`, 10 osob, 7. 12. 12:00–13:00 místního času = 11:00–12:00 UTC. Po vytvoření a potvrzení samostatný `GET /reservations` ověřil všechny tyto atributy a stav `CONFIRMED`; dostupnost vrátila `available: false`. |
+| Důkaz přípravy | [c11-preparation.json](evidence/c11-preparation.json), kontrola 29. 11. 2026 ve 22:59 CET. Jde výhradně o přípravu dat, výsledky A–D zůstávají NOT RUN. |
+
+Bezprostředně před studií zopakujeme kontrolu dostupnosti A1 a stavu B2 a ověříme, že se běžící artefakt nezměnil. Pokud účastník B2 zruší, před dalším nezávislým pokusem připravíme novou potvrzenou rezervaci a zaznamenáme nové ID. ID nové A1 se doplní až po jejím vytvoření.
+
+Účastník dostane jen příslušnou **kartu účastníka**, konkrétní datum, identitu a běžnou nápovědu. Interní protokol, správné technické stavy, API kontrolu a kritéria mu nepředáváme. Moderátor může objasnit význam zadání; prozrazení tlačítka nebo dalšího kroku se vždy zapíše jako navádějící pomoc. Čas je doplňková metrika, nikoli samostatný důvod neúspěchu. Při nemožnosti pokračovat pokus ukončíme a zaznamenáme překážku.
+
+### A — Pozorované uživatelské úlohy
+
+**Validační otázka:** Dokáže nový uživatel samostatně zajistit učebnu a zrušit existující rezervaci a správně poznat, že práci dokončil?
+
+#### Karta účastníka A
+
+> Jste student, který organizuje skupinovou práci. Použijte aplikaci pod přidělenou identitou a její běžnou nápovědu.
+>
+> **A1:** Zajistěte učebnu A1 pro 10 lidí dne 7. 12. 2026 od 10:00 do 11:00. Řekněte, kdy je podle vás hotovo.
+>
+> **A2:** Setkání v učebně B2 dne 7. 12. 2026 od 12:00 do 13:00 se ruší. Rezervace je již připravená mezi vašimi rezervacemi. Zařiďte, aby učebnu mohli využít ostatní, a řekněte, kdy je podle vás hotovo.
+
+#### Interní protokol A
+
+- A1 začíná s volnou A1. A2 začíná s vlastní předem připravenou B2 ve stavu `CONFIRMED`; na úspěchu A1 nezávisí.
+- Zaznamenáme důležité akce, čas, zastavení, chyby, přesná slova o dokončení a každou poskytnutou pomoc.
+- Úspěch A1: odpovídající A1, vlastník, interval a 10 účastníků, stav `CONFIRMED`, interval nedostupný; účastník chápe, že má učebnu zajištěnou, bez navádějící pomoci.
+- Úspěch A2: původní ID B2 má `CANCELLED`, interval je dostupný a účastník chápe výsledek, bez navádějící pomoci.
+- Po každé úloze použijeme společný readback. Oddělíme technické dokončení, přesvědčení účastníka a pomoc. Dokončení s pomocí zaznamenáme jako takové, nikoli jako samostatný úspěch.
+- Metoda neprokáže typickou úspěšnost všech uživatelů ani sama nevysvětlí příčinu každého zaváhání.
+
+| Úloha | Čas / akce / chyby | Pomoc | Přesný výrok o dokončení | ID / skutečný readback / dostupnost | Interpretace |
+|---|---|---|---|---|---|
+| A1 | — | — | — | NOT RUN | — |
+| A2 | — | — | — | NOT RUN | — |
+
+### B — Strukturovaný rozhovor a použití
+
+**Validační otázka:** Odpovídá způsob práce s rezervací očekávání uživatele, zejména jeho představě o dokončení?
+
+#### Otázky a karta účastníka B
+
+1. Jak dnes řešíte zajištění učebny pro skupinovou práci?
+2. Jaké informace potřebujete při výběru učebny?
+3. Podle čeho poznáte, že máte učebnu skutečně zajištěnou?
+4. Co očekáváte po zrušení rezervace?
+5. Co by vám při rezervování způsobovalo největší nejistotu?
+
+> **Praktická sonda po rozhovoru:** Zajistěte A1 pro 10 lidí dne 7. 12. 2026 od 10:00 do 11:00. Použijte přidělenou identitu a běžnou nápovědu. Řekněte, kdy byste ostatním oznámili, že je učebna zajištěná.
+
+#### Interní protokol B
+
+Před sondou je A1 volná. Ke každé odpovědi zaznamenáme krátký doslovný výrok a odděleně týmovou interpretaci očekávání. Neprozrazujeme krok potvrzení ani nevkládáme očekávanou odpověď do otázky. Zvlášť zapíšeme pozorované akce a společný readback. Porovnáme, co uživatel označil za dokončení, s uloženým stavem: samotný `DRAFT` nezajišťuje učebnu, správná `CONFIRMED` rezervace ano. Názory nepřevádíme na technické PASS/FAIL; případnou shodu nebo rozpor podložíme výrokem a stavovým důkazem.
+
+**Limit:** rozhovor zachytí potřeby a očekávání jednotlivce; sám nedokazuje funkčnost ani rozšíření názoru v populaci.
+
+| Otázka | Doslovný výrok | Očekávání — interpretace týmu |
+|---|---|---|
+| B1 | — | — |
+| B2 | — | — |
+| B3 | — | — |
+| B4 | — | — |
+| B5 | — | — |
+
+| Sonda | Akce / chyby / pomoc | Výrok o dokončení | ID / skutečný readback / dostupnost | Shoda nebo rozpor s očekáváním |
+|---|---|---|---|---|
+| Rezervace A1 | — | — | NOT RUN | — |
+
+### C — Scénářové akceptační posouzení
+
+**Validační otázka:** Jsou výsledky zajištění a uvolnění učebny přijatelné pro zamýšlené použití?
+
+#### Karty účastníka C
+
+> **C1:** Potřebujete A1 pro skupinovou práci 10 lidí dne 7. 12. 2026 od 10:00 do 11:00. Zajistěte učebnu a posuďte, zda máte vše potřebné k oznámení termínu ostatním.
+>
+> **C2:** Setkání v B2 dne 7. 12. 2026 od 12:00 do 13:00 se ruší. Vaše rezervace je předem připravená. Posuďte, co potřebujete k tomu, abyste považovali zrušení a uvolnění učebny za vyřízené.
+
+Otázky k oběma scénářům: „Považujete tento výsledek za splnění svého úkolu? Proč?“, „Chybí vám důležitá informace nebo podmínka?“, „Který předpoklad není jasný?“
+
+#### Interní protokol C
+
+| Scénář / uživatelský význam | Předem dané akceptační podmínky | Karta / námitky | Jak ověříme reálný výsledek |
+|---|---|---|---|
+| C1: zajistit učebnu pro skupinu | Správná A1, vlastník, termín, 10 účastníků a `CONFIRMED`; termín nedostupný; účastník rozumí dokončení. | Karta C1 a otázky výše; zaznamenat chybějící podmínky. | V C12 při výběru metody C skutečně provedeme alespoň C1. Samostatně přečteme rezervaci podle ID ze seznamu a dostupnost. |
+| C2: zrušit setkání a uvolnit prostor | Původní B2 je `CANCELLED`, interval je dostupný a výsledek je účastníkovi srozumitelný. | Karta C2 a stejné otázky; námitku zaznamenat odděleně od technického výsledku. | Při provedení načteme původní ID a dostupnost; při pouhém posouzení ponecháme technické ověření NOT RUN. |
+
+Připravená B2 je nezávislá na C1. Souhlas účastníka bez ověření běžícího systému není technický důkaz. Podmínky přijetí během pokusu nepřepisujeme; novou podmínku zapíšeme jako námitku pro další návrh.
+
+**Limit:** student z jiného týmu neposkytuje formální zákaznické schválení. Dva scénáře nepokrývají všechny případy, schvalování speciálních prostor ani souběh.
+
+| Scénář | Souhlas / námitka / nejasný předpoklad | Skutečně provedené kroky / pomoc | ID / readback / dostupnost | Posouzení podmínek |
+|---|---|---|---|---|
+| C1 | — | — | NOT RUN | — |
+| C2 | — | — | NOT RUN | — |
+
+### D — Krátký pilot
+
+**Validační otázka:** Dokáže uživatel zvládnout souvislou změnu pracovního plánu od zajištění učebny po její uvolnění?
+
+#### Karta účastníka D
+
+> Organizujete skupinovou práci pro 10 lidí. Potřebujete zajistit A1 dne 7. 12. 2026 od 10:00 do 11:00. Použijte přidělenou identitu a běžnou nápovědu aplikace. Řekněte, až budete připraveni oznámit ostatním, že mají učebnu zajištěnou. Během práce vám moderátor předá zprávu o změně situace; vyřiďte ji pomocí aplikace.
+
+Následná zpráva účastníkovi:
+
+> Skupinová práce se ruší. Zařiďte, aby učebnu v tomto termínu mohli využít ostatní. Řekněte, až budete hotovi.
+
+#### Interní protokol D
+
+- Počáteční stav: volná A1, 10 účastníků, datum T, stejná identita jako výše. Orientační délka 15 minut.
+- Zprávu o zrušení předáme po oznámení dokončení první fáze a zaznamenání skutečného stavu; správný stav účastníkovi neprozrazujeme. Pokud první fáze zůstala návrhem, zachováme tento fakt a nepřipravujeme skrytě potvrzenou rezervaci.
+- Pozorujeme návaznost kroků, zastavení, chyby, pomoc a okamžiky, kdy účastník považuje práci za dokončenou.
+- V prvním bodě ověříme správné atributy, `CONFIRMED` a nedostupnost; ve druhém totéž ID, `CANCELLED` a dostupnost. Zrušení pouhého návrhu není důkazem úspěšného celého příběhu.
+- Úspěšný průchod znamená oba ověřené výsledky, odpovídající porozumění účastníka a dokončení bez navádějící pomoci. Zaznamenáme i částečné dokončení nebo dokončení s pomocí.
+- Závěrečné otázky: „Kde jste si nebyli jistí, co udělat?“ a „Co vám při této práci chybělo?“
+- Limit: jde o krátkou simulaci s jedním účastníkem, nikoli skutečný dlouhodobý provoz; neprokazuje kapacitu, spolehlivost ani bezpečnost produkčního systému.
+
+| Fáze | Čas / akce / chyby / pomoc | Výrok účastníka | ID / readback / dostupnost | Interpretace |
+|---|---|---|---|---|
+| Zajištění A1 | — | — | NOT RUN | — |
+| Zrušení a uvolnění A1 | — | — | NOT RUN | — |
+
+| Závěrečná otázka | Doslovný výrok | Interpretace týmu |
+|---|---|---|
+| Nejistota při postupu | — | — |
+| Chybějící podpora | — | — |
+
+### Před C12
+
+- [x] Každá metoda odpovídá existující aplikaci: běžné učebny, návrh, potvrzení, zrušení, seznam vlastních rezervací a dostupnost.
+- [x] Účastnické podklady jsou oddělené od interních protokolů a neobsahují skrytý správný postup ani oracle.
+- [x] Očekávání a interpretace jsou stanovené předem; samostatný readback je naplánovaný.
+- [x] Spuštění aplikace bylo ověřeno; uživatel potvrdil vlastní kontrolu potvrzení a zrušení. Postup bezpečné přípravy a resetu je popsaný.
+- [x] Doplnit datum studie 30. 11. 2026 a datum rezervací 7. 12. 2026.
+- [x] Ověřit skutečný běžící build, připravit B2, zapsat její ID a samostatně načíst výchozí data; důkaz přípravy je uložen výše.
+- [x] Obsazení rolí: moderátor Jakub Juchelka; pozorovatelé Filip Vodák a Kryštof Lalošák.
+- [ ] Před studií domluvit a zaznamenat účastníka z jiného týmu.
+- [x] Jsou uvedené limity všech čtyř metod a zástupného účastníka.
+- [x] Plán je označen verzí C11-v1 a datem; výchozí zdrojový commit je uveden výše.
+- [x] Dokument a důkaz přípravy jsou zahrnuty do commitu na větvi `c11`; identifikátor je dohledatelný v historii souboru.
+- [x] Skutečné výsledky metod A–D jsou prázdné / **NOT RUN**.
+
+**Metoda/metody, které se opravdu provedou na C12:** upřesní cvičící později.
+
+**Pokyn pro zahájení studie:** bezprostředně před studií 30. 11. zopakujte readback připravených dat a kontrolu běžící verze. Kontrola přípravy z 29. 11. je doložená; tato budoucí opakovaná kontrola zatím neproběhla.
